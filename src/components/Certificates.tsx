@@ -4,6 +4,7 @@ import { usePortfolio } from "@/hooks/usePortfolio"
 import CertificatesSkeleton from "@/components/skeletons/CertificatesSkeleton"
 import CollectionTotal from "@/components/CollectionTotal"
 import ZoomableImage from "@/components/ZoomableImage"
+import Link from "next/link"
 
 
 export default function Certificates() {
@@ -19,11 +20,14 @@ export default function Certificates() {
           CERTIFICATES
         </h2>
         <CollectionTotal count={data.certificates.length} title="Total certificates in this portfolio" />
+        <Link href="/certificates" className="back-control ml-auto">
+          View all certificates <span aria-hidden="true">→</span>
+        </Link>
       </div>
 
       <div className="relative">
         <div className="flex gap-6 overflow-x-auto pb-4 scrollbar-thin">
-          {data.certificates.map((cert, index) => (
+          {data.certificates.slice(0, 5).map((cert, index) => (
             <div
               key={cert._id}
               className="flex-shrink-0 w-[280px] md:w-[320px] card-color2 rounded-2xl overflow-hidden border border-color group hover:border-blue-500 transition-all duration-300"

@@ -19,11 +19,14 @@ export default function RecentProjects() {
           RECENT PROJECTS
         </h2>
         <CollectionTotal count={data.projects.length} title="Total projects in this portfolio" />
+        <Link href="/projects" className="back-control ml-auto">
+          View all projects <span aria-hidden="true">→</span>
+        </Link>
       </div>
 
       <div className="relative">
         <div className="flex gap-6 overflow-x-auto pb-4 scrollbar-thin">
-          {data.projects.map((project) => (
+          {data.projects.slice(0, 5).map((project) => (
             <Link
               href={`/projects/${project._id}`}
               key={project._id}
@@ -39,6 +42,11 @@ export default function RecentProjects() {
 
               <div className="p-4 flex items-center justify-between">
                 <div>
+                  {project.category && (
+                    <span className="inline-flex mb-2 text-[10px] px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-400 border border-blue-500/20">
+                      {project.category}
+                    </span>
+                  )}
                   <h3 className="text-fill-color font-bold text-lg">
                     {project.title}
                   </h3>
