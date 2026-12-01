@@ -20,9 +20,6 @@ export default function Certificates() {
           CERTIFICATES
         </h2>
         <CollectionTotal count={data.certificates.length} title="Total certificates in this portfolio" />
-        <Link href="/certificates" className="back-control ml-auto">
-          View all certificates <span aria-hidden="true">→</span>
-        </Link>
       </div>
 
       <div className="relative">
@@ -44,6 +41,9 @@ export default function Certificates() {
               </div>
             </div>
           ))}
+          <Link href="/certificates" className="back-control shrink-0 self-stretch justify-center whitespace-nowrap px-6">
+            View all certificates <span aria-hidden="true">→</span>
+          </Link>
         </div>
       </div>
     </div>

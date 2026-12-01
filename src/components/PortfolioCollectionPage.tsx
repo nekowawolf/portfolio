@@ -8,6 +8,7 @@ import { Design, Project } from "@/types/portfolio"
 import CollectionTotal from "@/components/CollectionTotal"
 import Pagination2 from "@/components/Pagination2"
 import PortfolioEmptyState from "@/components/PortfolioEmptyState"
+import PortfolioCategories from "@/components/PortfolioCategories"
 import PortfolioCollectionSkeleton from "@/components/skeletons/PortfolioCollectionSkeleton"
 
 type CollectionType = "projects" | "designs"
@@ -21,14 +22,14 @@ const collectionConfig = {
     description: "Browse my projects and filter them by category.",
     placeholder: "Search projects...",
     detailPath: "/projects",
-    categories: ["All", "Web & Platform", "Web3", "Mobile App", "Game", "Tools & Interactive"],
+    categories: ["Web & Platform", "Web3", "All", "Mobile App", "Game", "Tools & Interactive"],
   },
   designs: {
     heading: "Designs",
     description: "Browse my design work and filter it by category.",
     placeholder: "Search designs...",
     detailPath: "/designs",
-    categories: ["All", "UI/UX", "Web Design", "Branding", "Graphic Design / Illustration"],
+    categories: ["UI/UX", "Web Design", "All", "Branding", "Graphic Design / Illustration"],
   },
 } satisfies Record<CollectionType, {
   heading: string
@@ -116,22 +117,12 @@ export default function PortfolioCollectionPage({ type }: { type: CollectionType
           )}
         </div>
 
-        <div className="mb-8 flex gap-2 overflow-x-auto pb-3 hide-scrollbar" aria-label={`${config.heading} categories`}>
-          {config.categories.map(category => (
-            <button
-              key={category}
-              type="button"
-              onClick={() => handleCategoryChange(category)}
-              aria-pressed={activeCategory === category}
-              className={`shrink-0 px-4 py-2 rounded-full text-sm font-medium leading-none transition-colors duration-200 cursor-pointer ${activeCategory === category
-                ? "bg-blue-600 text-white"
-                : "card-color text-fill-color/70 border border-color hover:!text-[var(--fill-color)] hover:!border-blue-600"
-                }`}
-            >
-              {category}
-            </button>
-          ))}
-        </div>
+        <PortfolioCategories
+          categories={config.categories}
+          activeCategory={activeCategory}
+          onCategoryChange={handleCategoryChange}
+          label={`${config.heading} categories`}
+        />
 
         {error && (
           <p role="alert" className="mb-6 rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-red-400">

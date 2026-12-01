@@ -26,15 +26,16 @@ export default function Pagination2({ currentPage, itemsPerPage, totalItems, onP
     }
   }
 
-  const buttonClass = "inline-flex h-9 min-w-9 items-center justify-center gap-1 rounded-md border border-color px-2 text-sm text-fill-color/70 transition-colors hover:bg-[rgba(var(--fill-color-rgb),0.1)] hover:text-fill-color disabled:pointer-events-none disabled:opacity-40"
+  const buttonClass = "inline-flex h-9 shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-md px-2 py-1 text-xs font-medium sm:px-3 sm:py-2 sm:text-sm cursor-pointer transition-colors disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500"
+  const inactiveClass = "text-fill-color/60 hover:bg-[rgba(var(--fill-color-rgb),0.1)] hover:text-fill-color"
 
   return (
-    <nav aria-label="Pagination" className="mt-8 flex w-full justify-center">
+    <nav aria-label="Pagination" className="mt-12 flex w-full justify-center">
       <ul className="flex flex-wrap items-center justify-center gap-1">
         <li>
-          <button type="button" aria-label="Go to previous page" disabled={currentPage <= 1} onClick={() => onPageChange(currentPage - 1)} className={buttonClass}>
-            <FiChevronLeft className="h-4 w-4" />
-            <span className="hidden sm:inline">Previous</span>
+          <button type="button" aria-label="Go to previous page" disabled={currentPage <= 1} onClick={() => onPageChange(currentPage - 1)} className={`${buttonClass} ${inactiveClass}`}>
+            <FiChevronLeft aria-hidden="true" className="h-4 w-4 shrink-0" />
+            <span>Previous</span>
           </button>
         </li>
         {pages.map((page, index) => (
@@ -47,7 +48,7 @@ export default function Pagination2({ currentPage, itemsPerPage, totalItems, onP
                 aria-label={`Go to page ${page}`}
                 aria-current={currentPage === page ? "page" : undefined}
                 onClick={() => onPageChange(page)}
-                className={`${buttonClass} ${currentPage === page ? "border-blue-500/40 bg-blue-500/20 text-blue-400 hover:bg-blue-500/30 hover:text-blue-400" : ""}`}
+                className={`${buttonClass} min-w-9 transition-none ${currentPage === page ? "border border-blue-500/40 bg-blue-500/20 text-blue-400 shadow-sm hover:bg-blue-500/30 hover:text-blue-400" : inactiveClass}`}
               >
                 {page}
               </button>
@@ -55,9 +56,9 @@ export default function Pagination2({ currentPage, itemsPerPage, totalItems, onP
           </li>
         ))}
         <li>
-          <button type="button" aria-label="Go to next page" disabled={currentPage >= totalPages} onClick={() => onPageChange(currentPage + 1)} className={buttonClass}>
-            <span className="hidden sm:inline">Next</span>
-            <FiChevronRight className="h-4 w-4" />
+          <button type="button" aria-label="Go to next page" disabled={currentPage >= totalPages} onClick={() => onPageChange(currentPage + 1)} className={`${buttonClass} ${inactiveClass}`}>
+            <span>Next</span>
+            <FiChevronRight aria-hidden="true" className="h-4 w-4 shrink-0" />
           </button>
         </li>
       </ul>

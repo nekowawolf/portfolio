@@ -19,9 +19,6 @@ export default function RecentDesigns() {
           RECENT DESIGNS
         </h2>
         <CollectionTotal count={data.designs.length} title="Total designs in this portfolio" />
-        <Link href="/designs" className="back-control ml-auto">
-          View all designs <span aria-hidden="true">→</span>
-        </Link>
       </div>
 
       <div className="relative">
@@ -71,6 +68,9 @@ export default function RecentDesigns() {
               </div>
             </Link>
           ))}
+          <Link href="/designs" className="back-control shrink-0 self-stretch justify-center whitespace-nowrap px-6">
+            View all designs <span aria-hidden="true">→</span>
+          </Link>
         </div>
       </div>
     </div>

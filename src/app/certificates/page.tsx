@@ -7,10 +7,15 @@ import { usePortfolio } from "@/hooks/usePortfolio"
 import CollectionTotal from "@/components/CollectionTotal"
 import CertificatesSkeleton from "@/components/skeletons/CertificatesSkeleton"
 import ZoomableImage from "@/components/ZoomableImage"
+import Pagination2 from "@/components/Pagination2"
+import PortfolioEmptyState from "@/components/PortfolioEmptyState"
+
+const ITEMS_PER_PAGE = 6
 
 export default function CertificatesPage() {
   const { data, loading, error } = usePortfolio()
   const [query, setQuery] = useState("")
+  const [currentPage, setCurrentPage] = useState(1)
   const certificates = data?.certificates ?? []
   const filteredCertificates = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase()
@@ -19,6 +24,21 @@ export default function CertificatesPage() {
   const imageUrls = filteredCertificates.map(certificate => certificate.image_url)
 
   if (loading) return <CertificatesSkeleton />
+
+  const totalPages = Math.ceil(filteredCertificates.length / ITEMS_PER_PAGE)
+  const page = Math.min(currentPage, Math.max(totalPages, 1))
+  const pageStart = (page - 1) * ITEMS_PER_PAGE
+  const pageItems = filteredCertificates.slice(pageStart, pageStart + ITEMS_PER_PAGE)
+
+  const handleSearchChange = (value: string) => {
+    setQuery(value)
+    setCurrentPage(1)
+  }
+
+  const handlePageChange = (nextPage: number) => {
+    setCurrentPage(nextPage)
+    window.scrollTo({ top: 0, behavior: "smooth" })
+  }
 
   return (
     <main className="body-color min-h-screen px-4 py-8 md:px-6 lg:px-8">
@@ -42,12 +62,12 @@ export default function CertificatesPage() {
             id="certificates-search"
             type="text"
             value={query}
-            onChange={event => setQuery(event.target.value)}
+            onChange={event => handleSearchChange(event.target.value)}
             placeholder="Search certificates..."
             className="w-full h-12 pl-12 pr-12 rounded-full card-color border border-color text-fill-color placeholder:text-fill-color/50 custom-search-focus"
           />
           {query && (
-            <button type="button" onClick={() => setQuery("")} className="absolute right-4 top-1/2 -translate-y-1/2 opacity-70 hover:opacity-100 transition-opacity text-fill-color cursor-pointer" aria-label="Clear search">
+            <button type="button" onClick={() => handleSearchChange("")} className="absolute right-4 top-1/2 -translate-y-1/2 opacity-70 hover:opacity-100 transition-opacity text-fill-color cursor-pointer" aria-label="Clear search">
               <FiX className="w-5 h-5" />
             </button>
           )}
@@ -57,7 +77,7 @@ export default function CertificatesPage() {
 
         {filteredCertificates.length > 0 ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredCertificates.map((certificate, index) => (
+            {pageItems.map((certificate, index) => (
               <article key={certificate._id} className="card-color2 rounded-2xl overflow-hidden border border-color">
                 <div className="aspect-[4/3] relative">
                   <ZoomableImage
@@ -66,7 +86,7 @@ export default function CertificatesPage() {
                     className="w-full h-full"
                     imageClassName="w-full h-full object-cover"
                     images={imageUrls}
-                    currentIndex={index}
+                    currentIndex={pageStart + index}
                   />
                 </div>
                 {certificate.title && <h2 className="p-4 text-fill-color font-semibold">{certificate.title}</h2>}
@@ -74,9 +94,16 @@ export default function CertificatesPage() {
             ))}
           </div>
         ) : (
-          <div className="card-color rounded-2xl border border-color p-8 text-center text-fill-color/70">
-            No certificates found{query ? ` for “${query}”` : " yet"}.
-          </div>
+          <PortfolioEmptyState collection="certificates" query={query} category="All" />
+        )}
+
+        {pageItems.length > 0 && totalPages > 1 && (
+          <Pagination2
+            currentPage={page}
+            itemsPerPage={ITEMS_PER_PAGE}
+            totalItems={filteredCertificates.length}
+            onPageChange={handlePageChange}
+          />
         )}
       </div>
     </main>
