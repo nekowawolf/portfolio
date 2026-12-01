@@ -6,10 +6,27 @@ import { FaGithub, FaGlobe } from "react-icons/fa";
 import { ProjectDetails } from "@/types/portfolio"
 import ZoomableImage from "@/components/ZoomableImage"
 import FormattedText from "@/components/FormattedText"
+import type { Metadata } from "next"
+import { portfolioMetadata } from "@/constants/metadataTemplates"
 
 
 type Props = {
   params: Promise<{ id: string }>
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { id } = await params
+  const portfolio = await getPortfolio()
+  const project = portfolio.projects.find((p) => p._id === id)
+
+  if (!project) notFound()
+
+  return portfolioMetadata(
+    project.title,
+    project.description || `Explore ${project.title}, a development project by nekowawolf.`,
+    `/projects/${project._id}`,
+    project.image_url
+  )
 }
 
 function sanitizeUrl(u?: string) {

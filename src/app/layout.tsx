@@ -1,10 +1,14 @@
 import '@/styles/globals.css';
 import { Metadata } from 'next';
 import { Inter } from 'next/font/google';
+import { portfolioMetadata } from '@/constants/metadataTemplates';
+import { HOME_DESCRIPTION, SITE_URL } from '@/constants/seo';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
 
 export const metadata: Metadata = {
+  ...portfolioMetadata('Home', HOME_DESCRIPTION),
+  metadataBase: new URL(SITE_URL),
   icons: {
     icon: [
       { url: '/favicon-96x96.png', sizes: '96x96', type: 'image/png' },

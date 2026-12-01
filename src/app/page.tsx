@@ -1,11 +1,13 @@
-'use client';
-
 import HeroSection from "@/components/HeroSection";
 import ExperienceEducation from "@/components/ResumeSection";
 import RecentProjects from "@/components/RecentProjects";
 import RecentDesigns from "@/components/RecentDesigns";
 import Certificates from "@/components/Certificates";
 import Skills from "@/components/skills";
+import { portfolioMetadata } from "@/constants/metadataTemplates";
+import { HOME_DESCRIPTION } from "@/constants/seo";
+
+export const metadata = portfolioMetadata('Home', HOME_DESCRIPTION, '/');
 
 export default function Home() {
   return (
