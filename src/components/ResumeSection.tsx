@@ -7,8 +7,7 @@ import FormattedText from "@/components/FormattedText"
 export default function ResumeSection() {
   const { data, loading } = usePortfolio()
 
-  if (loading) return <ResumeSkeleton />
-  if (!data) return null
+  if (loading || !data) return <ResumeSkeleton />
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">

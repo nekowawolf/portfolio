@@ -10,8 +10,8 @@ import Link from "next/link"
 export default function Certificates() {
   const { data, loading } = usePortfolio()
 
-  if (loading) return <CertificatesSkeleton />
-  if (!data || data.certificates.length === 0) return null
+  if (loading || !data) return <CertificatesSkeleton />
+  if (data.certificates.length === 0) return null
 
   return (
     <div className="card-color rounded-3xl p-6 md:p-8 border border-color">
