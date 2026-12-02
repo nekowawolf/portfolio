@@ -3,6 +3,7 @@
 import Link from "next/link"
 import { useMemo, useState } from "react"
 import { FiArrowLeft, FiSearch, FiX } from "react-icons/fi"
+import Fuse from "fuse.js"
 import { usePortfolio } from "@/hooks/usePortfolio"
 import { Design, Project } from "@/types/portfolio"
 import CollectionTotal from "@/components/CollectionTotal"
@@ -56,6 +57,24 @@ export default function PortfolioCollectionPage({ type }: { type: CollectionType
       return matchesCategory && (!normalizedQuery || searchableText.includes(normalizedQuery))
     })
   }, [activeCategory, items, query])
+
+  const suggestion = useMemo(() => {
+    const searchQuery = query.trim()
+    const suggestionItems = items.filter(item =>
+      activeCategory === "All" || item.category?.trim() === activeCategory
+    )
+    if (!searchQuery || filteredItems.length > 0 || suggestionItems.length === 0) return null
+
+    const fuse = new Fuse(suggestionItems, {
+      keys: ["title"],
+      threshold: 0.4,
+    })
+    const bestMatch = fuse.search(searchQuery, { limit: 1 })[0]?.item.title
+
+    return bestMatch && bestMatch.toLowerCase() !== searchQuery.toLowerCase()
+      ? bestMatch
+      : null
+  }, [activeCategory, filteredItems.length, items, query])
 
   if (loading) return <PortfolioCollectionSkeleton />
 
@@ -115,6 +134,24 @@ export default function PortfolioCollectionPage({ type }: { type: CollectionType
               <FiX className="w-5 h-5" />
             </button>
           )}
+          <div className="absolute left-0 top-full pt-1 pl-5 w-full text-left z-10 pointer-events-none">
+            <div
+              role="status"
+              className={`text-xs text-fill-color/70 transition-opacity duration-300 pointer-events-auto ${suggestion ? "opacity-100 visible" : "opacity-0 invisible"}`}
+            >
+              Did you mean:{" "}
+              <button
+                type="button"
+                disabled={!suggestion}
+                title={suggestion ?? undefined}
+                onClick={() => suggestion && handleSearchChange(suggestion)}
+                className="font-semibold text-blue-500 hover:underline cursor-pointer"
+              >
+                {suggestion}
+              </button>
+              ?
+            </div>
+          </div>
         </div>
 
         <PortfolioCategories
@@ -137,29 +174,26 @@ export default function PortfolioCollectionPage({ type }: { type: CollectionType
               <Link
                 href={`${config.detailPath}/${item._id}`}
                 key={item._id}
-                className="card-color2 rounded-2xl overflow-hidden border border-color group hover:!border-blue-600 transition-all duration-300 block"
+                className="card-color2 rounded-2xl overflow-hidden border border-color group hover:!border-blue-600 transition-all duration-300 flex h-full flex-col"
               >
                 <div className="h-[190px] relative overflow-hidden">
                   <img src={item.image_url} alt={item.title} className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]" />
                 </div>
-                <div className="p-5">
-                  {item.category && (
-                    <span className="inline-flex mb-2 text-[10px] px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-400 border border-blue-500/20">
-                      {item.category}
-                    </span>
-                  )}
-                  <h2 className="text-fill-color font-bold text-lg">{item.title}</h2>
-                  <p className="text-fill-color/60 text-sm mt-1 line-clamp-3">{item.description}</p>
-                  {tags.length > 0 && (
-                    <div className="mt-3 flex flex-wrap gap-2">
-                      {tags.slice(0, 4).map((tag, index) => (
-                        <span key={`${tag}-${index}`} className="shrink-0 text-[10px] px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-400 border border-blue-500/20">
-                          {tag}
-                        </span>
-                      ))}
-                      {tags.length > 4 && <span className="text-[10px] px-2 py-0.5 rounded-full border border-color text-fill-color/70">+{tags.length - 4}</span>}
-                    </div>
-                  )}
+                <div className="flex flex-1 flex-col p-5">
+                  <h2 className="min-h-[28px] text-fill-color font-bold text-lg line-clamp-1">{item.title}</h2>
+                  <p className="mt-1 min-h-[40px] text-fill-color/60 text-sm line-clamp-2">{item.description}</p>
+                  <div className="mt-auto min-h-[24px] pt-3 flex flex-wrap gap-2">
+                    {tags.slice(0, 4).map((tag, index) => (
+                      <span key={`${tag}-${index}`} className="shrink-0 text-[10px] px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-400 border border-blue-500/20">
+                        <span className="relative top-px">{tag}</span>
+                      </span>
+                    ))}
+                    {tags.length > 4 && (
+                      <span className="text-[10px] px-2 py-0.5 rounded-full border border-color text-fill-color/70">
+                        <span className="relative top-px">+{tags.length - 4}</span>
+                      </span>
+                    )}
+                  </div>
                 </div>
               </Link>
             )

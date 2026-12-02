@@ -39,11 +39,6 @@ export default function RecentProjects() {
 
               <div className="p-4 flex items-center justify-between">
                 <div>
-                  {project.category && (
-                    <span className="inline-flex mb-2 text-[10px] px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-400 border border-blue-500/20">
-                      {project.category}
-                    </span>
-                  )}
                   <h3 className="text-fill-color font-bold text-lg">
                     {project.title}
                   </h3>
